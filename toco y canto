@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toco y Canto</title>
+
+<style>
+body{
+    margin:0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#f5e6d0,#f28c28);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    background:white;
+    width:95%;
+    max-width:420px;
+    padding:25px;
+    border-radius:25px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.2);
+    text-align:center;
+    animation:fadeIn 0.6s ease-in-out;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+.logo{
+    width:120px;
+    margin-bottom:15px;
+    animation:float 3s ease-in-out infinite;
+}
+
+@keyframes float{
+    0%{transform:translateY(0);}
+    50%{transform:translateY(-6px);}
+    100%{transform:translateY(0);}
+}
+
+h2{
+    color:#c0392b;
+    margin-bottom:15px;
+}
+
+button{
+    background:#f28c28;
+    border:none;
+    color:white;
+    padding:12px;
+    margin:8px 0;
+    width:100%;
+    border-radius:12px;
+    font-size:15px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#c0392b;
+}
+
+select,input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:10px;
+    border:1px solid #ccc;
+}
+
+.hidden{
+    display:none;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<img src="logo.png" class="logo">
+
+<!-- PASO 1 -->
+<div id="step1">
+    <h2>Elegí tu sede</h2>
+
+    <button onclick="useLocation()">📍 Usar mi ubicación</button>
+
+    <button onclick="selectLocation('Catamarca 422, Santiago del Estero Capital')">
+        Catamarca 422<br>Santiago del Estero
+    </button>
+
+    <button onclick="selectLocation('Cervantes Sur 135, La Banda')">
+        Cervantes Sur 135<br>La Banda
+    </button>
+</div>
+
+<!-- PASO 2 -->
+<div id="step2" class="hidden">
+    <h2>Elegí instrumento</h2>
+    <select id="instrument">
+        <option value="">Seleccionar...</option>
+        <option>Piano</option>
+        <option>Guitarra</option>
+        <option>Guitarra Eléctrica</option>
+        <option>Bajo</option>
+        <option>Canto</option>
+        <option>Iniciación Musical</option>
+    </select>
+    <button onclick="goToAge()">Continuar</button>
+</div>
+
+<!-- PASO 3 -->
+<div id="step3" class="hidden">
+    <h2>Edad del alumno</h2>
+    <input type="number" id="age" placeholder="Ingrese edad">
+    <button onclick="sendWhatsApp()">Consultar por WhatsApp</button>
+</div>
+
+</div>
+
+<script>
+let selectedLocation = "";
+
+// Coordenadas aproximadas
+const sedes = {
+    "Catamarca 422, Santiago del Estero Capital": {lat:-27.7951, lon:-64.2615},
+    "Cervantes Sur 135, La Banda": {lat:-27.7333, lon:-64.2500}
+};
+
+function selectLocation(location){
+    selectedLocation = location;
+    document.getElementById("step1").classList.add("hidden");
+    document.getElementById("step2").classList.remove("hidden");
+}
+
+function useLocation(){
+    if(navigator.geolocation){
+        navigator.geolocation.getCurrentPosition(position=>{
+            let userLat = position.coords.latitude;
+            let userLon = position.coords.longitude;
+
+            let closest = "";
+            let minDistance = Infinity;
+
+            for(let sede in sedes){
+                let d = distance(userLat,userLon,sedes[sede].lat,sedes[sede].lon);
+                if(d < minDistance){
+                    minDistance = d;
+                    closest = sede;
+                }
+            }
+
+            alert("Te recomendamos la sede más cercana:\n" + closest);
+            selectLocation(closest);
+
+        },()=>{
+            alert("No se pudo obtener tu ubicación.");
+        });
+    }
+}
+
+function distance(lat1, lon1, lat2, lon2){
+    return Math.sqrt(
+        Math.pow(lat2-lat1,2) +
+        Math.pow(lon2-lon1,2)
+    );
+}
+
+function goToAge(){
+    let instrument = document.getElementById("instrument").value;
+    if(instrument === ""){
+        alert("Seleccioná un instrumento");
+        return;
+    }
+    document.getElementById("step2").classList.add("hidden");
+    document.getElementById("step3").classList.remove("hidden");
+}
+
+function sendWhatsApp(){
+    let instrument = document.getElementById("instrument").value;
+    let age = document.getElementById("age").value;
+
+    if(age === ""){
+        alert("Ingresá la edad");
+        return;
+    }
+
+    let message = `Hola! Quiero consultar por clases.
+Sede: ${selectedLocation}
+Instrumento: ${instrument}
+Edad: ${age}`;
+
+    let phone = "549NUMERODEWHATSAPP"; // CAMBIAR POR TU NÚMERO
+    let url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+    window.open(url, "_blank");
+}
+</script>
+
+</body>
+</html>
